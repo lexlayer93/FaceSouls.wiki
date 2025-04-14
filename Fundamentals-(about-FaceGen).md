@@ -81,6 +81,6 @@ These controls are interdependent: modifying one affects others, including age, 
 # Skin color  
 The reference face includes a base texture/picture (RGB values per pixel). As vertices, pixel colors follow:
 ```math
-\mathbf{v}_i = \mathbf{\bar v}_i + \sum_{j=1}^{N_s} s_j \mathbf{v}_i^j + \sum_{j=1}^{N_g} a_j \mathbf{u}_i^{j}
+\mathbf{v}_i = \mathbf{\bar v}_i + \sum_{j=1}^{N_s} s_j \mathbf{v}_i^j + \sum_{j=1}^{N_a} a_j \mathbf{u}_i^{j}
 ```
 Texture displacements are defined in .EGT, and pixel positions in .FIM. Thus, textures are vectors $\mathbf{t}$ defined by 50 symmetric coefficients/coordinates, where $\mathbf{t} = 0$ is the base texture. Age, gender and caricature controls also affect skin color but use different vectors ($\mathbf{c}_a$, $\mathbf{c}_g$), offsets ($o_a$, $o_g$), and mean ($\mu$).
