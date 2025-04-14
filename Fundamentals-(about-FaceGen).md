@@ -1,7 +1,7 @@
 To generate faces, FromSoftware's character creator uses [FaceGen](https://facegen.com/dl/sdk/doc/manual/indepth.html) software. The complete documentation (though somewhat confusing and error-prone) can be found at the link above. I will summarize this documentation, focusing only on aspects relevant to character creation, using slightly modified notation that requires knowledge about linear algebra. FaceGen defines a face as a set of vertices in three dimensions, connected by a mesh of triangles and quads. Instead of storing all vertex positions, it builds faces using standard deviations, called principal components or modes, relative to an average reference face. By default, there are $N_s = 50$ symmetric modes and $N_a = 30$ asymmetric modes. The vertices $\mathbf{v}_i$ of a face are defined by:
 
 ```math
-\mathbf{v}_i = \mathbf{\bar v}_i + \sum_{j=1}^{N_s} s_j \mathbf{v}_i^j + \sum_{j=1}^{N_g} a_j \mathbf{u}_i^{j}
+\mathbf{v}_i = \mathbf{\bar v}_i + \sum_{j=1}^{N_s} s_j \mathbf{v}_i^j + \sum_{j=1}^{N_a} a_j \mathbf{u}_i^{j}
 ```
 
 Where:
