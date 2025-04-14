@@ -9,7 +9,7 @@ Where:
 - $\mathbf{v}_i^j$ and $\mathbf{u}_i^j$ are symmetric and asymmetric displacements for vertex $i$ and mode $j$, stored in the .EGM file.
 - $s_j$ and $a_j$ are symmetric and asymmetric coefficients for each mode, defined in the .CTL file for each control.
 
-Ignoring asymmetric components (unavailable in the character creator), a face can be considered as a column vector $\mathbf{s}$ of 50 symmetric coefficients, forming coordinates in an abstract face space where $\mathbf{s} = 0$ represents the reference face. Typical coordinate values range from -5 to +5 (but can exceed these) as single-precision floats. In the character creator, these coordinates are adjusted via sliders (whose range are 0–255 in UI, -10 to +10 internally) rather than directly modified.
+Ignoring asymmetric components (unavailable in the character creator), a face can be considered as a column vector $\mathbf{s}$ of 50 symmetric coefficients/coordinates in an abstract face space where $\mathbf{s} = 0$ represents the reference face. Typical coordinate values range from -5 to +5 (but can exceed these) as single-precision floats. In the character creator, these coordinates are adjusted via sliders (whose range are 0–255 in UI, -10 to +10 internally) rather than directly modified.
 
 # Age and Gender controls  
 To calculate age (*Apparent Age*) and gender (*Facial Aesthetic*):
@@ -83,4 +83,4 @@ The reference face includes a base texture/picture (RGB values per pixel). As ve
 ```math
 \mathbf{v}_i = \mathbf{\bar v}_i + \sum_{j=1}^{N_s} s_j \mathbf{v}_i^j + \sum_{j=1}^{N_g} a_j \mathbf{u}_i^{j}
 ```
-Texture displacements are defined in .EGT, and pixel positions in .FIM. Thus, textures are vectors $\mathbf{t}$ defined by 50 symmetric coefficients/coordinates, where $\mathbf{t} = 0$ is the base texture. Age/gender controls also affect skin color but use different vectors ($\mathbf{c}_a$, $\mathbf{c}_g$), offsets ($o_a$, $o_g$), and mean ($\mu$).
+Texture displacements are defined in .EGT, and pixel positions in .FIM. Thus, textures are vectors $\mathbf{t}$ defined by 50 symmetric coefficients/coordinates, where $\mathbf{t} = 0$ is the base texture. Age, gender and caricature controls also affect skin color but use different vectors ($\mathbf{c}_a$, $\mathbf{c}_g$), offsets ($o_a$, $o_g$), and mean ($\mu$).
