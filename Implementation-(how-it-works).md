@@ -1,0 +1,40 @@
+In the [first page](Fundamentals-(about-FaceGen)), I described the mathematical fundamentals of the character creator. In this one, I will explain how FromSoftware has implemented these fundamentals, that is, what algorithm makes the character creator work based on FaceGen. In fact, there are two algorithms: the first is the one used in *Demon's Souls* and *Dark Souls* and was more faithful to FaceGen; the second, in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*, introduced improvements but also new flaws. As for *Dark Souls 2*, although similar to the second one, it is a bit different, so I will not address it here.
+
+# Sliders
+The only thing the two algorithms have in common are the sliders, almost always with the same labels and organized within almost identical categories. In truth, they are nothing more than aliases for the real FaceGen controls. Some examples:
+
+| FaceGen                     | Demon's Souls                        | Bloodborne                    |
+| --------------------------- | ------------------------------------ | ----------------------------- |
+| Face - brow-nose-chin ratio | General > Shape > Nose Size          | Facial Balance > Nose Size    |
+| Cheeks - concave / convex   | Cheeks > Cheeks > Cheekbone Asperity | Cheeks > Cheekbone Protrusion |
+
+To show the value of each slider, FromSoftware uses a single byte, which is why they move between 0 and 255. However, FaceGen sliders values are floating-point decimal numbers. Therefore, when the player chooses a value, the game needs to translate it:
+```
+SliderFloat = RangeMin + (RangeMax - RangeMin) * SliderByte / 255
+```
+This linear relationship can be easily checked in the debug menu of each game (after enabling it). For most controls, the range is -10 to 10, except, for example, age, gender, and caricature, which have their own ranges. As explained in the fundamentals, all controls are related. In the words of FaceGen: *if slider X is lip thickness and slider Y is age, then decreasing the lip thickness has to affect the age value since lips get thinner as we age*. Thus, by moving some sliders, we can make others go beyond the range imposed by the character creator, even if the UI does not show it.
+
+# First Algorithm: *one at a time*
+
+It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
+
+1. **Update the face coefficient vector**, depending on which slider X is:
+    - Age or Gender: ```NewFace = OldFace + AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
+        - `AgeFactor = CovInv*(NewAge-OldAge) + CovInv*(NewGnd-OldGnd)`
+        - `GndFactor = CovInv*(NewAge-OldAge) + CovInv*(NewGnd-OldGnd)`
+    - Caricature: ```NewFace = MeanFace + NewCrc/OldCrc*(FaceDev - FaceDevAG) + FaceDevAG```. Where:
+        - `FaceDev = OldFace - MeanFace`
+        - `FaceDevAG = projectionAgeGnd(FaceDev)`.
+    - Other controls: ```NewFace = OldFace + (NewValue-OldValue)*CtlVector```
+2. **Update the values of every other slider**, depending on which one it is:
+    - Age: ```NewAge = AgeOffset + dotProduct(AgeVector, NewFace)```
+    - Gender: ```NewGnd = GndOffset + dotProduct(GndVector, NewFace)```
+    - Caricature: ```NewCrc = norm(matrixProduct(GeoDensity, NewFaceDev - NewFaceDevAG))/sqrt(FaceDim-2)```
+    - Other controls: ```NewValue = dotProduct(CtlVector, NewFace)```
+3. **Update each mesh vertex** from the coefficients of the new face:
+```
+For i from 1 to len(Vertices):
+    Vertices[i] = RefVertices[i] # Vertex positions for the reference face 
+    For j from 1 to FaceDim:
+        Vertices[i] += DisplacementVector3D[j] * NewFace[j]
+```
