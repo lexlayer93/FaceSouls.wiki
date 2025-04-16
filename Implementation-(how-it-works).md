@@ -63,8 +63,8 @@ In short, after the player moves slider X from A to B and the corresponding deci
 
 4. **Update the face coefficient vector** to the value of that slider chosen by the player:
    - Age or Gender: `Face += AgeFactor * AgeVector + GndFactor * GndVector.` Given the inverse of the covariance matrix, the factors are:
-     - `AgeFactor = CovInv[1][1]*(SliderAge-CurrentAge) + CovInv[1][2]*(SliderGnd-CurrentGnd)`
-     - `GndFactor = CovInv[2][1]*(SliderAge-CurrentAge) + CovInv[2][2]*(SliderGnd-CurrentGnd)`
+     - `AgeFactor = CovInv[1,1]*(SliderAge-CurrentAge) + CovInv[1,2]*(SliderGnd-CurrentGnd)`
+     - `GndFactor = CovInv[2,1]*(SliderAge-CurrentAge) + CovInv[2,2]*(SliderGnd-CurrentGnd)`
    - Caricature: `Face = MeanFace + SliderCrc/CurrentCrc*(FaceDev - FaceDevAG) + FaceDevAG`. Where:
      - `FaceDev = Face - MeanFace`
      - `FaceDevAG = projectionAgeGnd(FaceDev)`
