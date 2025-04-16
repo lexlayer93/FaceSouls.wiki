@@ -40,14 +40,15 @@ To set specific age/gender values without mutual interference:
 ```math
 \begin{bmatrix} \lambda_a \\ \lambda_g\end{bmatrix} = \begin{bmatrix}\|\mathbf{c}_a\|^2 & \mathbf{c}_a^\intercal\mathbf{c}_g \\\mathbf{c}_g^\intercal\mathbf{c}_a&\|\mathbf{c}_g\|^2  \\\end{bmatrix}^{-1}\cdot\begin{bmatrix}q_a^\prime - q_a \\ q_g^\prime - q_g\end{bmatrix}
 ```
+Where it is necessary to calculate the inverse of the so-called age and gender *covariance matrix*.
 
 # Caricature control  
-The caricature (*Form Emphasis*) value is:
+The caricature (*Form Emphasis*) value is the Mahalanobis distance from a race-specific mean:
 ```math
 q_c = \frac{\|\mathbf{M}\,(\Delta\mathbf{s}-\Delta s_{ag})\|}{\sqrt{N_s-2}}
 ```
 Typical range: 0.01–2. Here:
-- $\mathbf{M}$: Mahalanobis matrix (*geo density*) from .CTL.
+- $\mathbf{M}$: *geo density* matrix from .CTL.
 - $\Delta\mathbf{s} = \mathbf{s}-\mu$: deviation from race-specific mean (character creator uses the generic *ALL* race).
 - $`\Delta \mathbf{s}_{ag} = \mathbf{P}_{ag}(\mathbf{s}-\mu)`$: projection onto age/gender subspace.
 
@@ -68,7 +69,7 @@ Where $\mathbf{\hat c}_a$ and $\mathbf{\hat c}_g$ are orthogonal unit vectors gi
 ```
 
 # Other controls  
-For other sliders, their values are:
+For other sliders, their values are just the dot product of face with control vector:
 ```math
 q_i = \mathbf{c}_i^\intercal \mathbf{s}
 ```
