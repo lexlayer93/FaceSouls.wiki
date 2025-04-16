@@ -19,22 +19,63 @@ This linear relationship can be easily checked in the debug menu of each game (a
 It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
 
 1. **Update the face coefficient vector**, depending on which slider X is:
-    - Age or Gender: ```NewFace = OldFace + AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
+    - Age or Gender: ```Face += AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
         - `AgeFactor = CovInv[1,1]*(NewAge-OldAge) + CovInv[1,2]*(NewGnd-OldGnd)`
         - `GndFactor = CovInv[2,1]*(NewAge-OldAge) + CovInv[2,2]*(NewGnd-OldGnd)`
-    - Caricature: ```NewFace = MeanFace + NewCrc/OldCrc*(FaceDev - FaceDevAG) + FaceDevAG```. Where:
-        - `FaceDev = OldFace - MeanFace`
+    - Caricature: ```Face = MeanFace + NewCrc/OldCrc*(FaceDev - FaceDevAG) + FaceDevAG```. Where:
+        - `FaceDev = Face - MeanFace`
         - `FaceDevAG = projectionAgeGnd(FaceDev)`.
-    - Other controls: ```NewFace = OldFace + (NewValue-OldValue)*CtlVector```
+    - Other sliders: ```Face += (NewValue-OldValue)*CtlVector```
 2. **Update the values of every other slider**, depending on which one it is:
-    - Age: ```NewAge = AgeOffset + dotProduct(AgeVector, NewFace)```
-    - Gender: ```NewGnd = GndOffset + dotProduct(GndVector, NewFace)```
-    - Caricature: ```NewCrc = norm(matrixProduct(GeoDensity, NewFaceDev - NewFaceDevAG))/sqrt(FaceDim-2)```
-    - Other controls: ```NewValue = dotProduct(CtlVector, NewFace)```
+    - Age: ```Age = AgeOffset + dotProduct(AgeVector, Face)```
+    - Gender: ```Gnd = GndOffset + dotProduct(GndVector, Face)```
+    - Caricature: ```Crc = norm(matrixProduct(GeoDensity, FaceDev - FaceDevAG))/sqrt(FaceDim-2)```
+    - Other sliders: ```Value = dotProduct(CtlVector, Face)```
 3. **Update each mesh vertex** from the coefficients of the new face:
 ```
 For i from 1 to len(Vertices):
     Vertices[i] = RefVertices[i] # Vertex positions for the reference face 
     For j from 1 to FaceDim:
-        Vertices[i] += DisplacementVector3D[j] * NewFace[j]
+        Vertices[i] += DisplacementVector3D[j] * Face[j]
 ```
+Once the player is satisfied with the face they have created, the game saves the 50 face coefficients, limited from -10 to +10, as bytes ranging from 0 to 255, called `faceGeoData` in the game’s parameters, as follows:
+```
+faceGeoDataXY = int( (10 + Face[XY])*255/20 )
+```
+Since only the result is saved, any information about the creation process is lost, and that’s why it is very difficult to replicate a previously created face.
+
+# Second Algorithm: *All at Once*
+
+Used in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*; it attempts to simplify character creation, allowing players to directly observe the value of each slider and trying to make the controls independent from each other. However, it’s all a facade, as the controls are only independent in appearance and the character creator does not actually manage to set the values the player wants.
+
+In short, after the player moves slider X from A to B and the corresponding decimal values are calculated, the new algorithm is:
+
+1. **Initialize** the face coefficient vector to 0:  
+   ```For i from 1 to FaceDim: Face[i] = 0```
+
+2. **Start with the first slider** that appears in the character creator.
+
+3. **Measure the current value** of that slider:
+   - Age: `CurrentAge = Offset + dotProduct(AgeVector, Face)`
+   - Gender: `CurrentGnd = Offset + dotProduct(GndVector, Face)`
+   - Caricature: `CurrentCrc = norm(matrixProduct(GeoDensity, FaceDev - FaceDevAG))/sqrt(FaceDim-2)`
+   - Other sliders: `CurrentValue = dotProduct(CtlVector, Face)`
+
+4. **Update the face coefficient vector** to the value of that slider chosen by the player:
+   - Age or Gender: `Face += AgeFactor * AgeVector + GndFactor * GndVector.` Given the inverse of the covariance matrix, the factors are:
+     - `AgeFactor = CovInv[1][1]*(SliderAge-CurrentAge) + CovInv[1][2]*(SliderGnd-CurrentGnd)`
+     - `GndFactor = CovInv[2][1]*(SliderAge-CurrentAge) + CovInv[2][2]*(SliderGnd-CurrentGnd)`
+   - Caricature: `Face = MeanFace + SliderCrc/CurrentCrc*(FaceDev - FaceDevAG) + FaceDevAG`. Where:
+     - `FaceDev = Face - MeanFace`
+     - `FaceDevAG = projectionAgeGnd(FaceDev)`
+   - Other sliders: `Face += (SliderValue - CurrentValue)*CtlVector`
+
+5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration.
+
+6. **Update each mesh vertex** from the coefficients of the new face:
+   ```
+   For i from 1 to len(Vertices):
+       Vertices[i] = RefVertices[i] # Vertices positions for the reference face 
+       For j from 1 to FaceDim:
+           Vertices[i] += DisplacementVector3D[j] * Face[j]
+   ```
