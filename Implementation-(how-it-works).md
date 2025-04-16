@@ -20,8 +20,8 @@ It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo
 
 1. **Update the face coefficient vector**, depending on which slider X is:
     - Age or Gender: ```NewFace = OldFace + AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
-        - `AgeFactor = CovInv*(NewAge-OldAge) + CovInv*(NewGnd-OldGnd)`
-        - `GndFactor = CovInv*(NewAge-OldAge) + CovInv*(NewGnd-OldGnd)`
+        - `AgeFactor = CovInv[1,1]*(NewAge-OldAge) + CovInv[1,2]*(NewGnd-OldGnd)`
+        - `GndFactor = CovInv[2,1]*(NewAge-OldAge) + CovInv[2,2]*(NewGnd-OldGnd)`
     - Caricature: ```NewFace = MeanFace + NewCrc/OldCrc*(FaceDev - FaceDevAG) + FaceDevAG```. Where:
         - `FaceDev = OldFace - MeanFace`
         - `FaceDevAG = projectionAgeGnd(FaceDev)`.
