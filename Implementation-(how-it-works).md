@@ -12,11 +12,15 @@ To show the value of each slider, FromSoftware uses a single byte, which is why 
 ```
 SliderFloat = RangeMin + (RangeMax - RangeMin) * SliderByte / 255
 ```
-This linear relationship can be easily checked in the debug menu of each game (after enabling it). For most controls, the range is -10 to 10, except, for example, age, gender, and caricature, which have their own ranges. As explained in the fundamentals, all controls are related. In the words of FaceGen: *if slider X is lip thickness and slider Y is age, then decreasing the lip thickness has to affect the age value since lips get thinner as we age*. Thus, by moving some sliders, we can make others go beyond the range imposed by the character creator, even if the UI does not show it.
+This linear relationship can be easily checked in the debug menu of each game (after enabling it). For most sliders, the range is -10 to 10, except, for example, age, gender, and caricature, which have their own ranges. As explained in the fundamentals, all sliders are related. In the words of FaceGen: *if slider X is lip thickness and slider Y is age, then decreasing the lip thickness has to affect the age value since lips get thinner as we age*. Thus, by moving some sliders, we can make others go beyond the range imposed by the character creator, even if the UI does not show it.
 
 # First Algorithm: *one at a time*
 
-It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). The character creator only sets one slider at a time, but they all change automatically because they’re not independent.
+It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). The character creator only sets one slider at a time, but they all change automatically because they’re not independent. For example, when moving *Chin Protrusion*, other sliders also change, as can be seen in these screenshots:
+
+<img src="https://github.com/user-attachments/assets/6f7656e9-0cd6-4b5b-8ceb-2c1c4745c3c9" height="100"/>
+
+<img src="https://github.com/user-attachments/assets/3f9bb5cc-d1ac-4306-8448-621a6b1b7806" height="100"/>
 
 After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
 
@@ -40,7 +44,7 @@ For i from 1 to len(Vertices):
     For j from 1 to FaceDim:
         Vertices[i] += DisplacementVector3D[i][j] * Face[j]
 ```
-Once the player is satisfied with the face they have created, the game saves the 50 face coefficients, limited from -10 to +10, as bytes ranging from 0 to 255, called `faceGeoData` in the game’s parameters, as follows:
+Once the player is satisfied with the face they have made, the game saves the 50 face coefficients, limited from -10 to +10, as bytes ranging from 0 to 255, called `faceGeoData` in the game’s parameters, as follows:
 ```
 faceGeoDataXY = int( (10 + Face[XY])*255/20 )
 ```
@@ -48,9 +52,11 @@ Since only the result is saved, any information about the creation process is lo
 
 # Second Algorithm: *all at once*
 
-Used in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*; it attempts to simplify character creation, allowing players to directly observe the value of each slider and trying to make the controls independent from each other. However, it’s all a facade, as the controls are only independent in appearance and the character creator does not actually manage to set the values the player wants.
+Used in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*; it attempts to simplify character creation, allowing players to directly observe the value of each slider and trying to make the controls independent from each other. However, it’s all a facade, as the controls are only independent in appearance and the character creator does not actually manage to set the values the player wants. For example, take a look at this screenshot from the debug menu: on the left, in brackets, is the value chosen in the character creator; on the right, in parentheses, is the actual value achieved after applying the algorithm. In some cases, the result is correct; in others, it fails miserably.
 
-In short, after the player moves slider X from A to B and the corresponding decimal values are calculated, the new algorithm is:
+<img src="https://github.com/user-attachments/assets/bd920a73-5932-46fe-8918-64a9d779a20a" height="100">
+
+In short, after the player moves slider X from A to B and the corresponding floating-point values are calculated, the new algorithm is:
 
 1. **Initialize** the face coefficient vector to 0:  
    ```Face[i] = 0 for i from 1 to FaceDim```
@@ -83,3 +89,4 @@ In short, after the player moves slider X from A to B and the corresponding deci
        For j from 1 to FaceDim:
            Vertices[i] += DisplacementVector3D[i][j] * Face[j]
    ```
+So, why does it get some sliders right but not others? Quite simple: the last sliders in the character creator will manage to set their value, but the values set by the first sliders will have changed during the process. In other words, order matters: unintentionally, the character creator is giving priority to the last ones (as *Jaw Contour*, the last slider of the character creator, number 33 in FaceGen). The advantage is that now, instead of saving face coefficients, the game will save the exact values of all the sliders, which will allow another player to create the same character by copying those values.
