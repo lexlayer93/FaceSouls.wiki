@@ -16,7 +16,9 @@ This linear relationship can be easily checked in the debug menu of each game (a
 
 # First Algorithm: *one at a time*
 
-It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
+It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo](https://facegen.com/modeller_demo.htm). The character creator only sets one slider at a time, but they all change automatically because they’re not independent.
+
+After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
 
 1. **Update the face coefficient vector**, depending on which slider X is:
     - Age or Gender: ```Face += AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
@@ -36,7 +38,7 @@ It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo
 For i from 1 to len(Vertices):
     Vertices[i] = RefVertices[i] # Vertex positions for the reference face 
     For j from 1 to FaceDim:
-        Vertices[i] += DisplacementVector3D[j] * Face[j]
+        Vertices[i] += DisplacementVector3D[i][j] * Face[j]
 ```
 Once the player is satisfied with the face they have created, the game saves the 50 face coefficients, limited from -10 to +10, as bytes ranging from 0 to 255, called `faceGeoData` in the game’s parameters, as follows:
 ```
@@ -72,10 +74,12 @@ In short, after the player moves slider X from A to B and the corresponding deci
 
 5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration.
 
-6. **Update each mesh vertex** from the coefficients of the new face:
+6. **Check whether each coefficient is within range** (+-50/7 ~ in DS3). If not, clamp it.
+
+7. **Update each mesh vertex** from the coefficients of the new face:
    ```
    For i from 1 to len(Vertices):
        Vertices[i] = RefVertices[i] # Vertices positions for the reference face 
        For j from 1 to FaceDim:
-           Vertices[i] += DisplacementVector3D[j] * Face[j]
+           Vertices[i] += DisplacementVector3D[i][j] * Face[j]
    ```
