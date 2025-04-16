@@ -44,14 +44,14 @@ faceGeoDataXY = int( (10 + Face[XY])*255/20 )
 ```
 Since only the result is saved, any information about the creation process is lost, and that’s why it is very difficult to replicate a previously created face.
 
-# Second Algorithm: *All at Once*
+# Second Algorithm: *all at once*
 
 Used in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*; it attempts to simplify character creation, allowing players to directly observe the value of each slider and trying to make the controls independent from each other. However, it’s all a facade, as the controls are only independent in appearance and the character creator does not actually manage to set the values the player wants.
 
 In short, after the player moves slider X from A to B and the corresponding decimal values are calculated, the new algorithm is:
 
 1. **Initialize** the face coefficient vector to 0:  
-   ```For i from 1 to FaceDim: Face[i] = 0```
+   ```Face[i] = 0 for i from 1 to FaceDim```
 
 2. **Start with the first slider** that appears in the character creator.
 
