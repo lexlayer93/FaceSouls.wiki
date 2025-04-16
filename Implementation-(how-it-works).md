@@ -64,8 +64,8 @@ In short, after the player moves slider X from A to B and the corresponding floa
 2. **Start with the first slider** that appears in the character creator.
 
 3. **Measure the current value** of that slider:
-   - Age: `CurrentAge = Offset + dotProduct(AgeVector, Face)`
-   - Gender: `CurrentGnd = Offset + dotProduct(GndVector, Face)`
+   - Age: `CurrentAge = AgeOffset + dotProduct(AgeVector, Face)`
+   - Gender: `CurrentGnd = GndOffset + dotProduct(GndVector, Face)`
    - Caricature: `CurrentCrc = norm(matrixProduct(GeoDensity, FaceDev - FaceDevAG))/sqrt(FaceDim-2)`
    - Other sliders: `CurrentValue = dotProduct(CtlVector, Face)`
 
@@ -80,7 +80,7 @@ In short, after the player moves slider X from A to B and the corresponding floa
 
 5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration.
 
-6. **Check whether each coefficient is within range** (+-50/7 ~ in DS3). If not, clamp it.
+6. **Check whether each coefficient is within range** (+-50/7 ~ 7.14 in DS3). If not, clamp it.
 
 7. **Update each mesh vertex** from the coefficients of the new face:
    ```
