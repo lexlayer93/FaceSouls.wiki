@@ -78,7 +78,7 @@ In short, after the player moves slider X from A to B and the corresponding floa
      - `FaceDevAG = projectionAgeGnd(FaceDev)`
    - Other sliders: `Face += (SliderValue - CurrentValue)*CtlVector`
 
-5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration.
+5. **Loop throuch each remaining slider** until the last, as they appear in the character creator, updating the face coefficient vector each iteration. Beware, there are four hidden sliders: two set to 0 (numbers 21 and 26 in FaceGen) and two unused (29 and 60). Exact order after age, gender and caricature is: 19, 20, *21*, 22, 23, 24, 25, *26*, 27, 28, 54, 55, 56, 57, 0, 1, 2, 15, 16, 17, 18, 46, 47, 48, 49, 53, 58, 59, 50, 51, 52, 3, 4, 5, 6, 7, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 8, 9, 10, 11, 12, 13, 14, 30, 31, 32 & 33.
 
 6. **Check whether each coefficient is within range** (+-50/7 ~ 7.14 in DS3). If not, clamp it.
 
