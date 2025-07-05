@@ -61,7 +61,7 @@ In short, after the player moves slider X from A to B and the corresponding floa
 1. **Initialize** the face coefficient vector to 0:  
    ```Face[i] = 0 for i from 1 to FaceDim```
 
-2. **Start with the first slider** that appears in the character creator.
+2. **Start with the first slider** of the sequence.
 
 3. **Measure the current value** of that slider:
    - Age: `CurrentAge = AgeOffset + dotProduct(AgeVector, Face)`
@@ -78,7 +78,7 @@ In short, after the player moves slider X from A to B and the corresponding floa
      - `FaceDevAG = projectionAgeGnd(FaceDev)`
    - Other sliders: `Face += (SliderValue - CurrentValue)*CtlVector`
 
-5. **Loop throuch each remaining slider** until the last, as they appear in the character creator, updating the face coefficient vector each iteration. Beware, there are hidden sliders: some set to 0, others unused.
+5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration. Beware, there are hidden sliders set to 0 in the sequence; others are not even used.
 
 6. **Check whether each coefficient is within range** (+-50/7 ~ 7.14 in DS3). If not, clamp it.
 
@@ -89,4 +89,4 @@ In short, after the player moves slider X from A to B and the corresponding floa
        For j from 1 to FaceDim:
            Vertices[i] += DisplacementVector3D[i][j] * Face[j]
    ```
-So, why does it get some sliders right but not others? Quite simple: the last sliders in the character creator will manage to set their value, but the values set by the first sliders will have changed during the process. In other words, order matters: unintentionally, the character creator is giving priority to the last ones (as *Jaw Contour*, the last slider of the character creator, number 33 in FaceGen). The advantage is that now, instead of saving face coefficients, the game will save the exact values of all the sliders, which will allow another player to create the same character by copying those values.
+So, why does it get some sliders right but not others? Quite simple: last sliders will manage to set their value, but the values set by the first sliders will have changed during the process. In other words, order matters: unintentionally, the character creator is giving priority to the last ones (as *Jaw Contour*, the last slider of the character creator, number 33 in FaceGen). The advantage is that now, instead of saving face coefficients, the game will save the exact values of all the sliders, which will allow another player to create the same character by copying those values.
