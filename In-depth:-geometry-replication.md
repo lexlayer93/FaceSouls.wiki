@@ -1,5 +1,5 @@
 # How to replicate any face in FaceGen
-To replicate any face (a mesh of vertices in three dimensions) in FaceGen, first you need to:
+To replicate any face geometry (a mesh of vertices in three dimensions) in FaceGen, first you need to:
 
 1. Align the mesh vertices with those of FaceGen, using key points (eyes, nose, lips...) and rigid registration algorithms.
 2. Find the correspondence between points of the mesh and FaceGen vertices, using non-rigid registration algorithms.
