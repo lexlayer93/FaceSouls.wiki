@@ -24,26 +24,12 @@ It is applied in *Demon's Souls* and *Dark Souls 1*; it works like [FaceGen Demo
 
 After the player moves slider X from A to B and the corresponding floating-point values are calculated, the algorithm is:
 
-1. **Update the face coefficient vector**, depending on which slider X is:
-    - Age or Gender: ```Face += AgeFactor * AgeVector + GndFactor * GndVector.``` Given the inverse of the covariance matrix, the factors are:
-        - `AgeFactor = CovInv[1,1]*(NewAge-OldAge) + CovInv[1,2]*(NewGnd-OldGnd)`
-        - `GndFactor = CovInv[2,1]*(NewAge-OldAge) + CovInv[2,2]*(NewGnd-OldGnd)`
-    - Caricature: ```Face = MeanFace + NewCrc/OldCrc*(FaceDev - FaceDevAG) + FaceDevAG```. Where:
-        - `FaceDev = Face - MeanFace`
-        - `FaceDevAG = projectionAgeGnd(FaceDev)`.
-    - Other sliders: ```Face += (NewValue-OldValue)*CtlVector```
-2. **Update the values of every other slider**, depending on which one it is:
-    - Age: ```Age = AgeOffset + dotProduct(AgeVector, Face)```
-    - Gender: ```Gnd = GndOffset + dotProduct(GndVector, Face)```
-    - Caricature: ```Crc = norm(matrixProduct(GeoDensity, FaceDev - FaceDevAG))/sqrt(FaceDim-2)```
-    - Other sliders: ```Value = dotProduct(CtlVector, Face)```
-3. **Update each mesh vertex** from the coefficients of the new face:
-```
-For i from 1 to len(Vertices):
-    Vertices[i] = RefVertices[i] # Vertex positions for the reference face 
-    For j from 1 to FaceDim:
-        Vertices[i] += DisplacementVector3D[i][j] * Face[j]
-```
+1. **Update the face coefficient vector**, depending on which slider X is (age, gender, caricature or others).
+
+2. **Update the values of every other slider**, depending on which one it is.
+
+3. **Update each mesh vertex** from the coefficients of the new face.
+
 Once the player is satisfied with the face they have made, the game saves the 50 face coefficients, limited from -10 to +10, as bytes ranging from 0 to 255, called `faceGeoData` in the game’s parameters, as follows:
 ```
 faceGeoDataXY = int( (10 + Face[XY])*255/20 )
@@ -58,35 +44,18 @@ Used in *Bloodborne*, *Dark Souls 3*, and *Elden Ring*; it attempts to simplify 
 
 In short, after the player moves slider X from A to B and the corresponding floating-point values are calculated, the new algorithm is:
 
-1. **Initialize** the face coefficient vector to 0:  
-   ```Face[i] = 0 for i from 1 to FaceDim```
+1. **Initialize** the face coefficient vector to 0.
 
-2. **Start with the first slider** of the sequence.
+2. **Start with the first slider** of the sequence (in fact, the order in which sliders appeared in Demon's Souls).
 
-3. **Measure the current value** of that slider:
-   - Age: `CurrentAge = AgeOffset + dotProduct(AgeVector, Face)`
-   - Gender: `CurrentGnd = GndOffset + dotProduct(GndVector, Face)`
-   - Caricature: `CurrentCrc = norm(matrixProduct(GeoDensity, FaceDev - FaceDevAG))/sqrt(FaceDim-2)`
-   - Other sliders: `CurrentValue = dotProduct(CtlVector, Face)`
+3. **Measure the current value** of that slider.
 
-4. **Update the face coefficient vector** to the value of that slider chosen by the player:
-   - Age or Gender: `Face += AgeFactor * AgeVector + GndFactor * GndVector.` Given the inverse of the covariance matrix, the factors are:
-     - `AgeFactor = CovInv[1,1]*(SliderAge-CurrentAge) + CovInv[1,2]*(SliderGnd-CurrentGnd)`
-     - `GndFactor = CovInv[2,1]*(SliderAge-CurrentAge) + CovInv[2,2]*(SliderGnd-CurrentGnd)`
-   - Caricature: `Face = MeanFace + SliderCrc/CurrentCrc*(FaceDev - FaceDevAG) + FaceDevAG`. Where:
-     - `FaceDev = Face - MeanFace`
-     - `FaceDevAG = projectionAgeGnd(FaceDev)`
-   - Other sliders: `Face += (SliderValue - CurrentValue)*CtlVector`
+4. **Update the face coefficient vector** to the value of that slider chosen by the player.
 
-5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration. Beware, there are hidden sliders set to 0 in the sequence; others are not even used.
+5. **Loop throuch each remaining slider** until the last, updating the face coefficient vector each iteration. Beware, there are hidden sliders set to 0 in the sequence.
 
 6. **Check whether each coefficient is within range** (+-50/7 ~ 7.14 in DS3). If not, clamp it.
 
 7. **Update each mesh vertex** from the coefficients of the new face:
-   ```
-   For i from 1 to len(Vertices):
-       Vertices[i] = RefVertices[i] # Vertices positions for the reference face 
-       For j from 1 to FaceDim:
-           Vertices[i] += DisplacementVector3D[i][j] * Face[j]
-   ```
+
 So, why does it get some sliders right but not others? Quite simple: last sliders will manage to set their value, but the values set by the first sliders will have changed during the process. In other words, order matters: unintentionally, the character creator is giving priority to the last ones (as *Jaw Contour*, the last slider of the character creator, number 33 in FaceGen). The advantage is that now, instead of saving face coefficients, the game will save the exact values of all the sliders, which will allow another player to create the same character by copying those values.
